@@ -22,6 +22,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
+        "https://autonomous-ai-creator-frontend.onrender.com",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -42,11 +43,21 @@ def restart_agents():
     try:
         agents = db.query(Agent).all()
 
+        print(f"🔄 Found {len(agents)} existing agents")
+
         for agent in agents:
+            print(f"⏰ Restoring scheduler for agent: {agent.id}")
+
             start_agent(
                 agent.id,
                 run_immediately=False
             )
+
+            print(f"✅ Scheduler restored for agent: {agent.id}")
+
+    except Exception as e:
+        print("❌ Failed to restore agents:")
+        print(e)
 
     finally:
         db.close()
