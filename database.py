@@ -11,6 +11,7 @@ DATABASE_URL = os.getenv(
 )
 
 
+# Support PostgreSQL URLs provided by hosting platforms
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace(
         "postgres://",
@@ -26,6 +27,7 @@ elif DATABASE_URL.startswith("postgresql://"):
     )
 
 
+# Database engine
 if DATABASE_URL.startswith("sqlite"):
     engine = create_engine(
         DATABASE_URL,
@@ -47,20 +49,12 @@ SessionLocal = sessionmaker(
 )
 
 Base = declarative_base()
-<<<<<<< HEAD
-
-=======
->>>>>>> 0cd1dac (Add PostgreSQL database support)
-SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=engine
-)
-
-Base = declarative_base()
 
 
+# -----------------------------
 # Agent table
+# -----------------------------
+
 class Agent(Base):
     __tablename__ = "agents"
 
@@ -71,6 +65,11 @@ class Agent(Base):
         DateTime,
         default=lambda: datetime.now(timezone.utc)
     )
+
+
+# -----------------------------
+# Post table
+# -----------------------------
 
 class Post(Base):
     __tablename__ = "posts"
@@ -85,6 +84,7 @@ class Post(Base):
     rationale = Column(String, nullable=False)
     sources = Column(String, nullable=False)
 
+
 class TopicMemory(Base):
     __tablename__ = "topic_memory"
 
@@ -96,6 +96,10 @@ class TopicMemory(Base):
         DateTime,
         default=lambda: datetime.now(timezone.utc)
     )
-    
+
+
+# -----------------------------
 # Create tables
+# -----------------------------
+
 Base.metadata.create_all(bind=engine)
