@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
-const API_URL = "https://autonomous-ai-creator-wc8a.onrender.com/";
-const AGENT_ID =  "6561fb7f-2b4f-4ac4-89be-166a4eeeaf25";
+const API_URL = "https://autonomous-ai-creator-wc8a.onrender.com";
+const AGENT_ID =  "4ae1915a-db0c-4ef6-a2b4-796403d446f9";
 
 function App() {
   const [posts, setPosts] = useState([]);

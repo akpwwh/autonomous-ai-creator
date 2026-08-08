@@ -47,7 +47,10 @@ SessionLocal = sessionmaker(
 )
 
 Base = declarative_base()
+<<<<<<< HEAD
 
+=======
+>>>>>>> 0cd1dac (Add PostgreSQL database support)
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
