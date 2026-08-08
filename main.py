@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -6,11 +5,19 @@ from uuid import uuid4
 
 from database import SessionLocal, Agent, Post
 from scheduler import start_agent
+
+
 app = FastAPI(
     title="Autonomous AI Creator",
     description="An autonomous AI and technology content creator",
     version="1.0.0"
 )
+
+
+# -----------------------------
+# CORS
+# -----------------------------
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -20,6 +27,30 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# -----------------------------
+# Restart existing agents
+# when the server starts
+# -----------------------------
+
+@app.on_event("startup")
+def restart_agents():
+
+    db = SessionLocal()
+
+    try:
+        agents = db.query(Agent).all()
+
+        for agent in agents:
+            start_agent(
+                agent.id,
+                run_immediately=False
+            )
+
+    finally:
+        db.close()
+
 
 # -----------------------------
 # Request Models
@@ -37,6 +68,7 @@ class InitRequest(BaseModel):
 # -----------------------------
 # Initialize Agent
 # -----------------------------
+
 @app.post("/api/agent/init")
 def initialize_agent(request: InitRequest):
 
@@ -59,7 +91,12 @@ def initialize_agent(request: InitRequest):
 
     return {
         "agentId": agent_id
-    }  
+    }
+
+
+# -----------------------------
+# Agent Feed
+# -----------------------------
 
 @app.get("/api/agent/feed")
 def get_feed(agentId: str):
@@ -87,8 +124,10 @@ def get_feed(agentId: str):
             for post in posts
         ]
     }
+
+
 # -----------------------------
-# Test Endpoint
+# Health Check
 # -----------------------------
 
 @app.get("/")

@@ -103,12 +103,11 @@ def run_agent(agent_id):
         print(e)
 
 
-def start_agent(agent_id):
+def start_agent(agent_id, run_immediately=True):
 
-    # Run once immediately
-    run_agent(agent_id)
+    if run_immediately:
+        run_agent(agent_id)
 
-    # Then run every 30 minutes
     scheduler.add_job(
         run_agent,
         "interval",
